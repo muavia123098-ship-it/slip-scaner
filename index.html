@@ -7,6 +7,12 @@
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- PWA Requirements -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a1e29">
+    <link rel="apple-touch-icon" href="icon.svg">
+
     <!-- Tesseract.js for OCR -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
 </head>
@@ -17,11 +23,14 @@
     </div>
 
     <header>
-        <div class="logo">
-            <i class="fa-solid fa-shield-halved"></i>
-            <h1>FraudGuard <span>AI</span></h1>
+        <div style="display: flex; justify-content: space-between; align-items: center; max-width: 100%;">
+            <div class="logo">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h1>FraudGuard <span>AI</span></h1>
+            </div>
+            <button id="installAppBtn" class="btn hidden" style="padding: 0.5rem 1rem; font-size: 0.9rem; border-radius: 20px; white-space: nowrap;"><i class="fa-solid fa-mobile-screen"></i> Install App</button>
         </div>
-        <p>Asli aur Fake Payment Slip Pehchanne Wala System</p>
+        <p style="margin-top: 10px;">Asli aur Fake Payment Slip Pehchanne Wala System</p>
     </header>
 
     <main class="container">

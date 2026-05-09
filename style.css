@@ -87,6 +87,11 @@ header {
     color: var(--primary);
 }
 
+.logo h1 {
+    font-size: inherit;
+    margin: 0;
+}
+
 header p {
     color: var(--text-muted);
     font-size: 1.1rem;
@@ -400,5 +405,17 @@ header p {
     .result-header {
         flex-direction: column;
         text-align: center;
+    }
+    .logo {
+        font-size: 1.8rem;
+    }
+    header {
+        padding: 2rem 1rem 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo {
+        font-size: 1.5rem;
     }
 }
