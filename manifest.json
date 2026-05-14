@@ -1,17 +1,25 @@
 {
-  "name": "FraudGuard AI",
-  "short_name": "FraudGuard",
-  "description": "Asli aur Fake Payment Slip Pehchanne Wala System",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#0f1219",
-  "theme_color": "#1a1e29",
+  "short_name": "Abu Asim",
+  "name": "Abu Asim Management System",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "logo.png",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "logo.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "logo.png",
+      "type": "image/png",
+      "sizes": "512x512"
     }
-  ]
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#000000",
+  "background_color": "#000000"
 }

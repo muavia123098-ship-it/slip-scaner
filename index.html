@@ -1,164 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FraudGuard AI - Receipt Scanner</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- PWA Requirements -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1a1e29">
-    <link rel="apple-touch-icon" href="icon.svg">
-
-    <!-- Tesseract.js for OCR -->
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
-</head>
-<body>
-    <div class="background-elements">
-        <div class="glow-orb orb-1"></div>
-        <div class="glow-orb orb-2"></div>
-    </div>
-
-    <header>
-        <div style="display: flex; justify-content: space-between; align-items: center; max-width: 100%;">
-            <div class="logo">
-                <i class="fa-solid fa-shield-halved"></i>
-                <h1>FraudGuard <span>AI</span></h1>
-            </div>
-            <button id="installAppBtn" class="btn hidden" style="padding: 0.5rem 1rem; font-size: 0.9rem; border-radius: 20px; white-space: nowrap;"><i class="fa-solid fa-mobile-screen"></i> Install App</button>
-        </div>
-        <p style="margin-top: 10px;">Asli aur Fake Payment Slip Pehchanne Wala System</p>
-    </header>
-
-    <main class="container">
-        <!-- Upload Section -->
-        <section id="uploadSection" class="card">
-            <h2><i class="fa-solid fa-cloud-arrow-up"></i> Slip Upload Karein</h2>
-            <div class="upload-area" id="dropZone">
-                <input type="file" id="fileInput" accept="image/*" hidden>
-                <div class="upload-content">
-                    <i class="fa-regular fa-image"></i>
-                    <h3>Slip ki tasveer yahan phainkein</h3>
-                    <p>Ya click karke mobile se select karein</p>
-                    <p style="margin-top: 10px; font-weight: bold; color: var(--primary);">Naya: Ctrl+V daba kar Paste karein!</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Scanning Section (Hidden by default) -->
-        <section id="scanSection" class="card hidden">
-            <div class="scanner-container">
-                <div class="image-wrapper">
-                    <img id="scanImage" src="" alt="Scanning Image">
-                    <canvas id="heatmapCanvas" class="hidden"></canvas>
-                    <div class="scanner-line"></div>
-                </div>
-                <div class="scan-status">
-                    <h3 id="scanStatusText">AI System start ho raha hai...</h3>
-                    <div class="progress-bar">
-                        <div class="progress" id="scanProgress"></div>
-                    </div>
-                    <p class="scan-details" id="scanDetails">System load ho raha hai...</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Results Section (Hidden by default) -->
-        <section id="resultSection" class="hidden">
-            <div class="result-header card" id="verdictCard">
-                <div class="verdict-icon">
-                    <i class="fa-solid fa-circle-check" id="verdictIcon"></i>
-                </div>
-                <div class="verdict-text">
-                    <h2 id="verdictTitle">Scan ho raha hai...</h2>
-                    <p id="verdictDesc">Thora intezar karein, report ban rahi hai.</p>
-                </div>
-                <div class="verdict-score">
-                    <svg viewBox="0 0 36 36" class="circular-chart">
-                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                        <path class="circle" id="trustScoreCircle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                        <text x="18" y="20.35" class="percentage" id="trustScoreText">0%</text>
-                    </svg>
-                    <span>Asli hone k chances</span>
-                </div>
-            </div>
-
-            <div class="analysis-grid">
-                <!-- Data Extracted -->
-                <div class="card data-card">
-                    <h3><i class="fa-solid fa-file-invoice-dollar"></i> Slip ka Data</h3>
-                    <ul class="data-list">
-                        <li>
-                            <span class="label">Tareekh (Date):</span>
-                            <span class="value" id="extDate">Scan ho raha hai...</span>
-                        </li>
-                        <li>
-                            <span class="label">Waqt (Time):</span>
-                            <span class="value" id="extTime">Scan ho raha hai...</span>
-                        </li>
-                        <li>
-                            <span class="label">Transaction ID:</span>
-                            <span class="value" id="extTid">Scan ho raha hai...</span>
-                        </li>
-                        <li>
-                            <span class="label">Amount:</span>
-                            <span class="value" id="extAmount">Scan ho raha hai...</span>
-                        </li>
-                        <li>
-                            <span class="label">Bank / App:</span>
-                            <span class="value" id="extProvider">Scan ho raha hai...</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- AI Checks -->
-                <div class="card checks-card">
-                    <h3><i class="fa-solid fa-microchip"></i> AI Security Checks</h3>
-                    <div class="check-item" id="checkDate">
-                        <i class="fa-solid fa-spinner fa-spin icon-pending"></i>
-                        <div class="check-info">
-                            <h4>Tareekh (Date) ki Tasdeeq</h4>
-                            <p>Check kar raha hai ke slip aaj ki hai ya purani</p>
-                        </div>
-                    </div>
-                    <div class="check-item" id="checkDuplicate">
-                        <i class="fa-solid fa-spinner fa-spin icon-pending"></i>
-                        <div class="check-info">
-                            <h4>Duplicate Slip Check</h4>
-                            <p>Check kar raha hai ke ye TID dobara to nahi use hui</p>
-                        </div>
-                    </div>
-                    <div class="check-item" id="checkFont">
-                        <i class="fa-solid fa-spinner fa-spin icon-pending"></i>
-                        <div class="check-info">
-                            <h4>Likhai aur Font ka Check</h4>
-                            <p>Check kar raha hai ke font edit ya fake to nahi</p>
-                        </div>
-                    </div>
-                    <div class="check-item" id="checkTamper">
-                        <i class="fa-solid fa-spinner fa-spin icon-pending"></i>
-                        <div class="check-info">
-                            <h4>Tasveer mein Fraud Check</h4>
-                            <p>Check kar raha hai ke slip Photoshop se to nahi bani</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="actions">
-                <button class="btn btn-primary" id="btnNewScan">
-                    <i class="fa-solid fa-rotate-right"></i> Nai Slip Scan Karein
-                </button>
-                <button class="btn btn-secondary" id="btnToggleHeatmap" style="background: #4b5563; margin-left: 10px;">
-                    <i class="fa-solid fa-eye"></i> Editing Trace (Heatmap) Dekhein
-                </button>
-            </div>
-        </section>
-    </main>
-
-    <script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#000000" />
+    <title>Abu Asim Management System</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
