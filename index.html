@@ -1,18 +1,129 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        window.onerror = function(message, source, lineno, colno, error) {
+            const errorBox = document.createElement('div');
+            errorBox.id = 'debug-error-box';
+            errorBox.style.position = 'fixed';
+            errorBox.style.top = '0';
+            errorBox.style.left = '0';
+            errorBox.style.width = '100%';
+            errorBox.style.backgroundColor = '#ef4444';
+            errorBox.style.color = '#ffffff';
+            errorBox.style.padding = '15px';
+            errorBox.style.zIndex = '999999';
+            errorBox.style.fontFamily = 'monospace';
+            errorBox.style.fontSize = '12px';
+            errorBox.style.borderBottom = '2px solid #b91c1c';
+            errorBox.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+            errorBox.innerHTML = `<strong>Runtime Error Captured:</strong> ${message}<br><strong>File:</strong> ${source} (Line ${lineno}:${colno})`;
+            document.body.appendChild(errorBox);
+            return false;
+        };
+    </script>
+    <title>Kingdom War - Web 3D Action-RPG</title>
+    <!-- Google Fonts for Minimalist Luxury theme -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#000000" />
-    <title>Abu Asim Management System</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Three.js Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Minimalist Luxury HUD Overlay -->
+        <div id="hud-overlay" class="fade-in">
+            <header class="hud-header">
+                <div class="logo-container">
+                    <h1 class="logo-title">KINGDOM WAR</h1>
+                    <p class="logo-subtitle">TACTICAL CONQUEST</p>
+                </div>
+                <div class="resource-panel" style="display: flex; gap: 20px; align-items: center; pointer-events: auto;">
+                    <div class="resource-item">
+                        <span class="resource-label">TERRITORY</span>
+                        <span class="resource-value gold-text">WILDERNESS</span>
+                    </div>
+                    <button id="dev-mode-btn" class="interactive" style="padding: 8px 16px; font-family: 'Cinzel', serif; font-size: 0.8rem; background: rgba(212, 175, 55, 0.1); border: 1px solid #d4af37; color: #ffffff; cursor: pointer; border-radius: 4px; transition: all 0.3s ease; letter-spacing: 1px;">
+                        DEV MODE
+                    </button>
+                </div>
+            </header>
+
+            <!-- Sandbox Editor Panel (Visible only in Dev Mode) -->
+            <div id="editor-panel" style="display: none; position: absolute; top: 110px; left: 30px; width: 280px; background: rgba(18, 18, 18, 0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(212, 175, 55, 0.25); border-radius: 4px; padding: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8); z-index: 100; pointer-events: auto; font-family: 'Montserrat', sans-serif;">
+                <h3 style="font-family: 'Cinzel', serif; color: #ffffff; font-size: 1.1rem; border-bottom: 1px solid rgba(212, 175, 55, 0.3); padding-bottom: 8px; margin-bottom: 15px; letter-spacing: 2px;">SANDBOX EDITOR</h3>
+                
+                <!-- Structure Selection -->
+                <div style="margin-bottom: 20px;">
+                    <span style="font-size: 0.65rem; letter-spacing: 1px; color: #888888; display: block; margin-bottom: 8px;">PLACE OBJECT</span>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <button class="build-btn interactive" data-type="keep" style="width: 100%; text-align: left; padding: 8px 12px; font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; border-radius: 3px; cursor: pointer; transition: all 0.2s;">🏰 Fortress Keep</button>
+                        <button class="build-btn interactive" data-type="tower" style="width: 100%; text-align: left; padding: 8px 12px; font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; border-radius: 3px; cursor: pointer; transition: all 0.2s;">🗼 Castle Tower</button>
+                        <button class="build-btn interactive" data-type="wall" style="width: 100%; text-align: left; padding: 8px 12px; font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; border-radius: 3px; cursor: pointer; transition: all 0.2s;">🧱 Stone Wall</button>
+                        <button class="build-btn interactive" data-type="gate" style="width: 100%; text-align: left; padding: 8px 12px; font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; border-radius: 3px; cursor: pointer; transition: all 0.2s;">🚪 Gatehouse</button>
+                    </div>
+                </div>
+
+                <!-- Object Manipulation (Visible when object selected) -->
+                <div id="transform-controls" style="display: none; margin-bottom: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 15px;">
+                    <span style="font-size: 0.65rem; letter-spacing: 1px; color: #888888; display: block; margin-bottom: 12px;">EDIT SELECTED</span>
+                    
+                    <!-- Scaling -->
+                    <div style="margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 5px; color: #ccc;">
+                            <span>Scale</span>
+                            <span id="scale-val">1.0x</span>
+                        </div>
+                        <input type="range" id="scale-slider" min="0.4" max="3.0" step="0.1" value="1.0" style="width: 100%; accent-color: #d4af37; cursor: pointer;">
+                    </div>
+
+                    <!-- Rotation -->
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 5px; color: #ccc;">
+                            <span>Rotation</span>
+                            <span id="rot-val">0°</span>
+                        </div>
+                        <input type="range" id="rot-slider" min="0" max="360" step="15" value="0" style="width: 100%; accent-color: #d4af37; cursor: pointer;">
+                    </div>
+
+                    <!-- Delete button -->
+                    <button id="delete-btn" class="interactive" style="width: 100%; padding: 8px; font-size: 0.8rem; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; border-radius: 3px; cursor: pointer; transition: all 0.2s;">
+                        🗑️ Delete / Unplace
+                    </button>
+                </div>
+                
+                <!-- Global Actions -->
+                <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 15px;">
+                    <button id="clear-all-btn" class="interactive" style="width: 100%; padding: 8px; font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.2); color: #cccccc; border-radius: 3px; cursor: pointer; transition: all 0.2s;">
+                        🧹 Clear All Placed
+                    </button>
+                </div>
+            </div>
+
+            <!-- Control Helper Panel (Minimalist Luxury style) -->
+            <div class="hud-center-prompt" style="margin-top: auto; margin-bottom: 20px; pointer-events: none;">
+                <span class="instructions-text">
+                    <span class="key-cap">W</span><span class="key-cap">A</span><span class="key-cap">S</span><span class="key-cap">D</span> Move | 
+                    <span class="key-cap">F</span> Mount/Call | 
+                    <span class="key-cap">E</span> Sword | 
+                    <span class="key-cap">X</span> Army | 
+                    <span class="key-cap">B</span> Sandbox Mode
+                </span>
+            </div>
+
+            <footer class="hud-footer">
+                <div class="status-panel" style="width: 320px;">
+                    <span class="status-label">EXPLORATION MODE</span>
+                    <div class="status-indicator-bar"><div class="indicator-fill"></div></div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script type="module" src="/main.js"></script>
+</body>
 </html>
